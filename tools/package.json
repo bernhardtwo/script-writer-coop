@@ -1,0 +1,13 @@
+{
+  "name": "script-writer-coop-signaling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor de señalización opcional (compatible y-webrtc) para Script Writer Coop. No ve el contenido del guion.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node signaling-server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

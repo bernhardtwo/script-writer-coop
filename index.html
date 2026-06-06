@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script Writer Coop</title>
+  <meta name="description" content="Editor de guion cinematográfico colaborativo en tiempo real (P2P). Sin servidor." />
+  <link rel="stylesheet" href="src/styles.css" />
+
+  <!-- Import map: comparten una única instancia de Yjs para evitar conflictos.
+       Versiones fijadas para que el despliegue sea reproducible. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "yjs": "https://esm.sh/yjs@13.6.18",
+      "y-webrtc": "https://esm.sh/y-webrtc@10.3.0?external=yjs",
+      "y-indexeddb": "https://esm.sh/y-indexeddb@9.0.12?external=yjs"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">▲</span>
+      <span class="brand-name">Script Writer Coop</span>
+    </div>
+
+    <div class="doc-title">
+      <input id="title-input" type="text" value="Sin título" aria-label="Título del guion" />
+    </div>
+
+    <div class="topbar-actions">
+      <div id="presence" class="presence" title="Personas conectadas"></div>
+
+      <button id="connect-btn" class="btn btn-accent" title="Colaborar en tiempo real">
+        <span class="dot dot-off" id="conn-dot"></span> Colaborar
+      </button>
+
+      <div class="menu-wrap">
+        <button id="export-btn" class="btn">Exportar ▾</button>
+        <div id="export-menu" class="dropdown hidden">
+          <button data-export="pdf">PDF (.pdf)</button>
+          <button data-export="fountain">Fountain (.fountain)</button>
+          <button data-export="fdx">Final Draft (.fdx)</button>
+          <button data-export="txt">Texto plano (.txt)</button>
+          <div class="dropdown-sep"></div>
+          <button data-export="import-fountain">Importar Fountain…</button>
+          <button data-export="save-local">Guardar copia local (.json)</button>
+          <button data-export="load-local">Abrir copia local…</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="stage">
+    <div class="page" id="page">
+      <div id="editor" class="editor" spellcheck="true"></div>
+    </div>
+  </main>
+
+  <footer class="statusbar">
+    <span id="status-left">Listo</span>
+    <span id="status-right"></span>
+  </footer>
+
+  <!-- Panel de colaboración -->
+  <div id="collab-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h2>Colaborar en tiempo real</h2>
+      <p class="muted">
+        Comparte estos dos datos con tu compañero por un canal privado
+        (señal, mensaje cifrado). Quien tenga ambos entra a la misma sala.
+        Los datos viajan <strong>cifrados de extremo a extremo</strong> entre
+        navegadores; ningún servidor guarda tu guion.
+      </p>
+
+      <label>Nombre de la sala
+        <input id="room-input" type="text" placeholder="p.ej. nuestro-guion-2026" />
+      </label>
+
+      <label>Contraseña de la sala (clave de cifrado)
+        <input id="pass-input" type="text" placeholder="una frase secreta que solo ustedes dos sepan" />
+      </label>
+
+      <label>Tu nombre (cómo te verá tu compañero)
+        <input id="name-input" type="text" placeholder="tu nombre" />
+      </label>
+
+      <details class="advanced">
+        <summary>Avanzado: servidor de señalización propio</summary>
+        <p class="muted small">
+          La señalización solo sirve para el "apretón de manos" inicial; no ve
+          tu contenido. Por defecto usamos servidores públicos. Para máxima
+          fiabilidad y privacidad puedes correr el tuyo (ver README) y ponerlo aquí,
+          uno por línea (ws:// o wss://).
+        </p>
+        <textarea id="signal-input" rows="2" placeholder="wss://tu-servidor-de-senalizacion"></textarea>
+      </details>
+
+      <div class="modal-actions">
+        <button id="collab-cancel" class="btn">Cancelar</button>
+        <button id="collab-go" class="btn btn-accent">Conectar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menú contextual de elementos (se abre con Enter / '/') -->
+  <div id="context-menu" class="context-menu hidden" role="menu"></div>
+
+  <input id="file-input" type="file" accept=".fountain,.txt,.json" class="hidden" />
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
